@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "ClothyFit.app:app"
+entrypoint = "app:app"
