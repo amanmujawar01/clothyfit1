@@ -88,16 +88,31 @@ MONGO_URI = os.environ.get("MONGODB_URI", "").strip()
 MONGO_DB_NAME = os.environ.get("MONGODB_DATABASE", "genfit")
 _mongo_client = None
 _mongo_db = None
+_mongo_retry_after = 0
 
 def mongo_db():
-    global _mongo_client, _mongo_db
+    global _mongo_client, _mongo_db, _mongo_retry_after
     if not MONGO_URI or MongoClient is None:
         return None
+    if _mongo_db is None and not os.environ.get("VERCEL") and time.time() < _mongo_retry_after:
+        return None
     if _mongo_db is None:
-        _mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000,
-                                    connectTimeoutMS=5000, tz_aware=True, tls=True if MONGO_URI.startswith("mongodb+srv://") else None)
-        _mongo_db = _mongo_client[MONGO_DB_NAME]
-        _mongo_client.admin.command("ping")
+        try:
+            _mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000,
+                                        connectTimeoutMS=5000, tz_aware=True, tls=True if MONGO_URI.startswith("mongodb+srv://") else None)
+            candidate = _mongo_client[MONGO_DB_NAME]
+            _mongo_client.admin.command("ping")
+            _mongo_db = candidate
+        except Exception as error:
+            if os.environ.get("VERCEL"):
+                raise
+            if _mongo_client is not None:
+                _mongo_client.close()
+            _mongo_client = None
+            _mongo_db = None
+            _mongo_retry_after = time.time() + 30
+            logging.warning("MongoDB is unavailable locally; using the JSON development fallback (%s).", type(error).__name__)
+            return None
     return _mongo_db
 
 def _mongo_get_list(collection_name, key_field="_id"):
@@ -3898,13 +3913,10 @@ def page_not_found(error):
 # CLOTHYFIT BUSINESS OPERATIONS (returns, coupons, analytics, backup, support)
 # =========================================================
 
-
-FEATURE_DATA_DIR = Path("/tmp/data") if os.environ.get("VERCEL") else BASE_DIR / "data"
-BACKUP_DIR = Path("/tmp/backups") if os.environ.get("VERCEL") else BASE_DIR / "backups"
-
-FEATURE_DATA_DIR.mkdir(parents=True, exist_ok=True)
-BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-
+FEATURE_DATA_DIR = BASE_DIR / "data"
+BACKUP_DIR = BASE_DIR / "backups"
+FEATURE_DATA_DIR.mkdir(exist_ok=True)
+BACKUP_DIR.mkdir(exist_ok=True)
 
 
 def feature_list(name):
