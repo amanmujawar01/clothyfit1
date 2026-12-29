@@ -82,8 +82,8 @@ def upload_too_large(_error):
     flash("Upload is too large. Images are limited to 100 MB each and videos to 500 MB.")
     return redirect(request.referrer or url_for("admin")), 413
 
-# MongoDB is the production datastore. JSON remains a local-development fallback
-# so an unconfigured clone can still be opened without silently losing data.
+# MongoDB is the persistent datastore. JSON is also used when the datastore is
+# unreachable so storefront reads can still render instead of returning a 500.
 MONGO_URI = os.environ.get("MONGODB_URI", "").strip()
 MONGO_DB_NAME = os.environ.get("MONGODB_DATABASE", "genfit")
 _mongo_client = None
@@ -94,7 +94,7 @@ def mongo_db():
     global _mongo_client, _mongo_db, _mongo_retry_after
     if not MONGO_URI or MongoClient is None:
         return None
-    if _mongo_db is None and not os.environ.get("VERCEL") and time.time() < _mongo_retry_after:
+    if _mongo_db is None and time.time() < _mongo_retry_after:
         return None
     if _mongo_db is None:
         try:
@@ -104,14 +104,12 @@ def mongo_db():
             _mongo_client.admin.command("ping")
             _mongo_db = candidate
         except Exception as error:
-            if os.environ.get("VERCEL"):
-                raise
             if _mongo_client is not None:
                 _mongo_client.close()
             _mongo_client = None
             _mongo_db = None
             _mongo_retry_after = time.time() + 30
-            logging.warning("MongoDB is unavailable locally; using the JSON development fallback (%s).", type(error).__name__)
+            logging.warning("MongoDB is unavailable; using the JSON fallback (%s).", type(error).__name__)
             return None
     return _mongo_db
 
