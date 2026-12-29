@@ -1,0 +1,65 @@
+/* Homepage visual refinement: calm spacing, consistent surfaces, and quiet motion. */
+.home-page {
+    --cf-paper: #f8f5ef;
+    --cf-ink: #30251f;
+    --cf-cocoa: #4b3328;
+    --cf-clay: #b99b7b;
+    --cf-border: rgba(75, 51, 40, .12);
+    background: var(--cf-paper);
+    color: var(--cf-ink);
+}
+.home-page .gf-site-header { box-shadow: 0 8px 28px rgba(48, 37, 31, .045); }
+.home-page .gf-topline { letter-spacing: .18em; }
+.home-page .gf-header { border-bottom-color: var(--cf-border); }
+.home-page .gf-nav > a, .home-page .gf-dropdown-trigger { position: relative; }
+.home-page .gf-nav > a::after, .home-page .gf-dropdown-trigger::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -8px; height: 1px; background: var(--cf-clay); transition: right .24s ease; }
+.home-page .gf-nav > a:hover::after, .home-page .gf-nav > a.active::after, .home-page .gf-dropdown:hover .gf-dropdown-trigger::after, .home-page .gf-dropdown-trigger:focus-visible::after { right: 0; }
+.home-page #genfitHero .gf-hero-content { animation: cfHeroRise .8s .12s both; }
+.home-page #genfitHero .hero-label { letter-spacing: .24em; }
+.home-page #genfitHero .gf-hero-content h1 { max-width: 760px; text-wrap: balance; }
+.home-page #genfitHero .gf-hero-content > a { border: 1px solid rgba(255,255,255,.72); border-radius: 2px; box-shadow: 0 8px 22px rgba(22, 16, 12, .16); }
+.home-page #genfitHero .gf-hero-arrow { backdrop-filter: blur(8px); transition: color .2s ease, background .2s ease, transform .2s ease; }
+.home-page #genfitHero .gf-hero-arrow:hover { transform: translateY(-50%) scale(1.06); background: var(--cf-paper); color: var(--cf-cocoa); }
+.home-page .gf-benefits { background: #eee7dc; border-bottom-color: var(--cf-border); }
+.home-page .benefit-mark { color: #8a674b; }
+.home-page .gf-category-section, .home-page .gf-best-sellers, .home-page .gf-video-section { padding-top: clamp(58px, 7vw, 96px); padding-bottom: clamp(58px, 7vw, 96px); }
+.home-page .gf-category-grid { gap: clamp(12px, 1.8vw, 22px); }
+.home-page .gf-category-tile { border-radius: 3px; box-shadow: 0 14px 32px rgba(48, 37, 31, .08); }
+.home-page .gf-category-tile img { transition: transform .85s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
+.home-page .gf-category-tile:hover img { filter: saturate(1.06); }
+.home-page .gf-arrivals-section { background: #eee7dc; }
+.home-page .gf-product-card { border: 1px solid var(--cf-border); border-radius: 3px; box-shadow: 0 5px 18px rgba(48, 37, 31, .035); }
+.home-page .gf-product-card:hover { box-shadow: 0 18px 38px rgba(48, 37, 31, .13); }
+.home-page .gf-product-image { background: #e5dbcf; }
+.home-page .gf-product-details { padding: 20px 19px 21px; }
+.home-page .gf-add-button { transition: background .2s ease, color .2s ease, transform .2s ease; }
+.home-page .gf-add-button:hover { transform: translateY(-2px); }
+.home-page .gf-reviews-section { background: #eee7dc; }
+.home-page .gf-review-card, .home-page .gf-video-frame { border-radius: 3px; }
+.home-page .gf-brand-banner { overflow: hidden; }
+.home-page .brand-banner-image { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.home-page .gf-brand-banner:hover .brand-banner-image { transform: scale(1.025); }
+.home-page .gf-connect-section { background: #30251f; }
+.home-page .gf-footer { border-top: 1px solid rgba(255,255,255,.09); }
+.home-page .gf-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease var(--reveal-delay, 0ms), transform .55s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms); }
+.home-page .gf-reveal.is-visible { opacity: 1; transform: translateY(0); }
+@keyframes cfHeroRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+    .home-page .gf-header { min-height: 68px; }
+    .home-page .gf-header-actions { gap: 7px; }
+    .home-page .gf-logo { font-size: 23px; letter-spacing: .08em; }
+    .home-page .gf-benefits { gap: 10px 18px; padding: 15px 18px; flex-wrap: wrap; }
+    .home-page .gf-benefits > div { gap: 7px; }
+    .home-page .gf-benefits p { font-size: 10px; }
+    .home-page .gf-category-section { width: min(100% - 32px, 1240px); padding-top: 54px; padding-bottom: 54px; }
+    .home-page .gf-category-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
+    .home-page .gf-category-tile { height: clamp(205px, 58vw, 320px); }
+    .home-page .gf-category-tile .tile-number { top: 13px; left: 13px; font-size: 8px; letter-spacing: .11em; }
+    .home-page .gf-category-tile .tile-title { left: 14px; bottom: 17px; font-size: clamp(19px, 5vw, 27px); }
+    .home-page .gf-category-tile .tile-arrow { right: 12px; bottom: 13px; width: 32px; height: 32px; font-size: 15px; }
+    .home-page .gf-best-sellers { padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-page .gf-reveal { opacity: 1; transform: none; transition: none; }
+    .home-page #genfitHero .gf-hero-content { animation: none; }
+}
